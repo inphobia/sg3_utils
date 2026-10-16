@@ -50,14 +50,14 @@
 #include "sg_pt.h"
 #include "sg_unaligned.h"
 #include "sg_pr2serr.h"
-#if (HAVE_NVME && (! IGNORE_NVME))
+#if (defined(HAVE_NVME) && (! defined(IGNORE_NVME)))
 #include "sg_nvme.h"
 #include "sg_snt.h"
 #endif
 
 #include "sg_vpd_common.h"  /* for shared VPD page processing with sg_vpd */
 
-static const char * version_str = "2.65 20260713";  /* spc7r05, sbc6r02 */
+static const char * version_str = "2.70 20260921";  /* spc7r05, sbc6r02 */
 
 #define MY_NAME "sg_inq"
 
@@ -1723,7 +1723,7 @@ export_dev_ids(uint8_t * buff, int len, int verbose)
             }
 
             printf("SCSI_IDENT_%s_NAME=", assoc_str);
-            for (m = 0; m < i_len; ++m) {
+            for (m = 0; m < i_len && ip[m]; ++m) {
                 if ((ip[m] >= '0' && ip[m] <= '9') ||
                     (ip[m] >= 'A' && ip[m] <= 'Z') ||
                     (ip[m] >= 'a' && ip[m] <= 'z') ||
@@ -1842,7 +1842,9 @@ decode_b0_vpd(uint8_t * buff, int len, struct opts_t * op, sgj_opaque_p jop)
             vpd_pp = osdi_vpdp;
             break;
         }
-        /* fall-through */
+        // make intent crystal clear, even to compilers
+        goto fallthrough;
+fallthrough:
     default:
         pr2serr("  Unable to decode pdt=0x%x, in hex:\n", pdt);
         hex2stderr(buff, len, 0);
@@ -2049,7 +2051,7 @@ std_inq_decode(const uint8_t * rp, int len, struct opts_t * op,
             sgj_pr_hr(jsp, " Inquiry response length=%d, no vendor, product "
                       "or revision data\n", len);
     } else {
-        int i;
+        int i, m;
 
         memcpy(xtra_buff, &rp[8], 8);
         xtra_buff[8] = '\0';
@@ -2060,7 +2062,16 @@ std_inq_decode(const uint8_t * rp, int len, struct opts_t * op,
         if (op->do_export) {
             int vlen = encode_whitespaces((uint8_t *)xtra_buff, 8);
             if (vlen > 0) {
-                printf("SCSI_VENDOR=%s\n", xtra_buff);
+                printf("SCSI_VENDOR=");
+                /* escape '/' so it cannot be taken as a path separator when
+                 * the value is used to build a /dev/disk/by-id symlink name */
+                for (m = 0; m < vlen; ++m) {
+                    if ('/' == xtra_buff[m])
+                        printf("\\x2f");
+                    else
+                        printf("%c", xtra_buff[m]);
+                }
+                printf("\n");
                 encode_string(xtra_buff, &rp[8], 8);
                 printf("SCSI_VENDOR_ENC=%s\n", xtra_buff);
             }
@@ -2075,7 +2086,17 @@ std_inq_decode(const uint8_t * rp, int len, struct opts_t * op,
             if (op->do_export) {
                 int mlen = encode_whitespaces((uint8_t *)xtra_buff, 16);
                 if (mlen > 0) {
-                    printf("SCSI_MODEL=%s\n", xtra_buff);
+                    printf("SCSI_MODEL=");
+                    /* escape '/' so it cannot be taken as a path separator
+                     * when the value is used to build a /dev/disk/by-id
+                     * symlink name */
+                    for (m = 0; m < mlen; ++m) {
+                        if ('/' == xtra_buff[m])
+                            printf("\\x2f");
+                        else
+                            printf("%c", xtra_buff[m]);
+                    }
+                    printf("\n");
                     encode_string(xtra_buff, &rp[16], 16);
                     printf("SCSI_MODEL_ENC=%s\n", xtra_buff);
                 }
@@ -3550,7 +3571,7 @@ out:
     return res;
 }
 
-#if (HAVE_NVME && (! IGNORE_NVME))
+#if (defined(HAVE_NVME) && (! defined(IGNORE_NVME)))
 
 static void
 nvme_hex_raw(const uint8_t * b, int b_len, const struct opts_t * op)
@@ -4016,7 +4037,7 @@ err_out:
     free(free_id_dinp);
     return ret;
 }
-#endif          /* (HAVE_NVME && (! IGNORE_NVME)) */
+#endif          /* (defined(HAVE_NVME) && (! defined(IGNORE_NVME))) */
 
 
 int
@@ -4465,7 +4486,7 @@ main(int argc, char * argv[])
         goto err_out;
     }
 
-#if (HAVE_NVME && (! IGNORE_NVME))
+#if (defined(HAVE_NVME) && (! defined(IGNORE_NVME)))
     if (pt_device_is_nvme(ptvp)) {   /* NVMe char or NVMe block */
         op->possible_nvme = true;
         if (! op->page_given) {
