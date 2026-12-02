@@ -24,6 +24,11 @@
 #include <string.h>
 #include <ctype.h>
 
+/* To avoid surprises in future conditional compilations */
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include "sg_json_sg_lib.h"
 #include "sg_pr2serr.h"
 
@@ -50,7 +55,7 @@ static const char * t10vi_s = "T10 vendor identification";
 static const char * eui_l_s = "EUI-64 based designator length";
 static const char * iei_s = "IEEE identifier";
 static const char * did_s = "Directory identifier";
-static const char * iex_s = "Identifer extension";
+static const char * iex_s = "Identifier extension";
 static const char * dfa_s = "decoding failure";
 static const char * fnh_s = "Full NAA hexbytes";
 static const char * vsi_s = "Vendor specific identifier";

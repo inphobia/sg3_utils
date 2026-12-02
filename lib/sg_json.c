@@ -13,6 +13,11 @@
 #include <string.h>
 #include <ctype.h>
 
+/* Following needed to dee if SG_LIB_WIN32 is defined or not */
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include "sg_pr2serr.h"
 #include "sg_json.h"
 /* Note: does not depend on sg_lib.h or its implementation */
@@ -365,7 +370,8 @@ sgj_js2file_estr(sgj_state * jsp, sgj_opaque_p jop, int exit_status,
         return;
     if (jsp->verbose > 3) {
 #if defined(SG_LIB_WIN32)
-        fprintf(fp, "%s: serialization length: %u bytes\n", __func__, len);
+        fprintf(fp, "%s: serialization length: %u bytes\n", __func__,
+                (unsigned int)len);
 #else
         fprintf(fp, "%s: serialization length: %zu bytes\n", __func__, len);
 #endif
@@ -374,7 +380,8 @@ sgj_js2file_estr(sgj_state * jsp, sgj_opaque_p jop, int exit_status,
     if (NULL == b) {
         if (jsp->verbose > 3) {
 #if defined(SG_LIB_WIN32)
-            pr2serr("%s: unable to get %u bytes on heap\n", __func__, len);
+            pr2serr("%s: unable to get %u bytes on heap\n", __func__,
+                    (unsigned int)len);
 #else
             pr2serr("%s: unable to get %zu bytes on heap\n", __func__, len);
 #endif
@@ -1456,7 +1463,7 @@ sgj_haj_vs_hex_bytes_nex(sgj_state * jsp, sgj_opaque_p jop, int leadin_sp,
  * '"' need to be escaped with a preceding '\'. These C escape codes are used
  * in JSON: '\b', '\f', '\n', '\r' and '\t'. Other control characters, and DEL
  * are encoded as '\x<hh>' where <hh> is two hex digits. So the DEL and
- * null ACSII characters in the input will appear as '\x7f' and '\x00'
+ * null ASCII characters in the input will appear as '\x7f' and '\x00'
  * respectively in the output. The output serializer will expand those
  * two to '\\x7f' and '\\x00'. Note that the JSON form of '\u<hhhh>' is
  * _not_ used. The input is pointed to by 'cup' which is 'ulen' bytes long.

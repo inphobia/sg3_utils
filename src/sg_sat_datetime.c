@@ -124,12 +124,12 @@ usage(int num)
             "time if either\nthe --milliseconds=MS or --seconds=SECS option "
             "is given.  If --seconds\nor --milliseconds options are not "
             "provided, the READ LOG EXT or READ LOG\nDMA EXT command is "
-            "issued to read the current date and time from device\nstatisics "
-            "log address (04h) general statistics log page (01h). If the "
-            "date\nand time has not been set, the ATA DEVICE returns the the "
-            "number of\nmilliseconds of power-on hours. The date and time "
-            "value is based on\n1970-01-01 00:00:00 UTC which also happens "
-            "to be the time 'epoch'\nof Unix machines.\n\n"
+            "issued to read the current date and time from device\n"
+            "statistics log address (04h) general statistics log page (01h). "
+            "If the date\nand time has not been set, the ATA DEVICE returns "
+            "the number of\nmilliseconds of power-on hours. The date and "
+            "time value is based on\n1970-01-01 00:00:00 UTC which also "
+            "happens to be the time 'epoch'\nof Unix machines.\n\n"
             "Use '-hh' (the '-h' option twice) for examples.\n"
 #if 0
  "The 'date +%%s' command in "
@@ -142,7 +142,7 @@ usage(int num)
     return;
 page2:
     pr2serr("sg_sat_datetime examples:\n"
-            "Per ATA standard, the date and time statisic is equivalent to\n"
+            "Per ATA standard, the date and time statistic is equivalent to\n"
             "the millisecond equivalent of the POH value or the date and "
             "time\nvalue set by the SET DATE & TIME EXT command.  If a "
             "power-on\nreset occurs after date and time are set, the date "

@@ -3,7 +3,7 @@ some description at the top of its ".c" file. All utilities in the src
 directory have their own "man" pages. There is also a sg3_utils man page.
 References to github are to https://github.com/doug-gilbert/sg3_utils
 
-ChangeLog for pre-release sg3_utils-1.49.5 [20260921] [svn: r1150]
+ChangeLog for pre-release sg3_utils-1.49.5 [20261120] [svn: r1159]
   Start with 3 part version number at .5 to leave room for any
   serious bug fixes to use .1 through .4
   - bump version numbers for important files like configure.ac
@@ -17,6 +17,11 @@ ChangeLog for pre-release sg3_utils-1.49.5 [20260921] [svn: r1150]
   - sg_dd: fix --help continuing into main copy logic; github
     PR #97 from Paul Evans
   - sg_decode_sense: add --smartctl=EC option to decode error codes
+  - sg_get_lba_status: add --quiet option to abridge T10 messages
+    - increase default response buffer to ~ 2KB; warn if Completion
+      condition is indeterminate and response buffer full
+    - add --sum (-u) option to accumulate sum of mapped,
+      de-allocated and anchored blocks after the last LBA extent
   - sg_inq: avoid including 0-bytes in SCSI name strings
     Martin Wilck github PR #95
     - escape '/' in SCSI_MODEL and SCSI_VENDOR --export
@@ -24,11 +29,20 @@ ChangeLog for pre-release sg3_utils-1.49.5 [20260921] [svn: r1150]
   - sg_logs: correct man page read-only option. From Chris
     Dinneen, github PR #94
   - sg_modes: suggest adding --dbd after illegal request
+  - sg_vpd: correct naming of NVMe Information VPD page
+    - partially implement NVMe Information page (snt-r05)
+    - use 'sg3_utils NVMe Information (Identify Controller
+      Response)' VPD page [0xde] consistently
   - sg_vpd_vendor: decode_vpd_c0_hp3par: add bounds checks and
     safe string printing, github #93
   - lib/getopt.h: add extern "C" {} guard
+  - lib/sg_snt.c: improve SCSI Inquiry SNT processing including
+     device identification VPD page
+  - lib: allow sg_get_llnum() to accept a trailing 'U' which can
+    now be used to indicated an unmapped scatter gather element
   - cmake: add USE_CXX option (default OFF)
   - clang/clang++ inspired warning fixes (lots of them)
+  - codespell cleanup
 
 ChangeLog for release sg3_utils-1.49 [20260718] [svn: r1133]
   Utility specific changes:
@@ -208,7 +222,7 @@ Changelog for released sg3_utils-1.48 [20230801] [svn: r1042]
   - sg_inq, sg_vpd: merge VPD page processing for T10
     defined pages, VS pages still differ
     - add Capacity/Product identification mapping VPD page
-    - Device Identication VPD page, change
+    - Device Identification VPD page, change
       "IEEE Company_id" to "AOI" as per spc6r06.pdf
     - add support for Hitachi/HP open-v ldev names
   - sg_inq: add (many) version descriptors as per spc6r08
